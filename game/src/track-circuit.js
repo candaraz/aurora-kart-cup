@@ -181,7 +181,7 @@ export function finishLineSegment() {
   const tang = Math.atan2(trackPoints[1].y - trackPoints[0].y, trackPoints[1].x - trackPoints[0].x);
   const nx = -Math.sin(tang);
   const ny = Math.cos(tang);
-  const half = TRACK_WIDTH / 2 + 14;
+  const half = TRACK_WIDTH / 2 + 18;
   const cx = trackPoints[0].x;
   const cy = trackPoints[0].y;
   return {
@@ -200,8 +200,8 @@ export function gridPositions() {
   const positions = [];
   for (let row = 0; row < 4; row++) {
     for (let col = -1; col <= 0; col++) {
-      const lateral = (col === -1 ? -1 : 1) * 20;
-      const back = (row + 1) * 34 + 26;
+      const lateral = (col === -1 ? -1 : 1) * 26;
+      const back = (row + 1) * 52 + 34;
       positions.push({
         x: trackPoints[0].x - fx * back + nx * lateral,
         y: trackPoints[0].y - fy * back + ny * lateral,

@@ -473,12 +473,12 @@ function frame(ts) {
     ctx.fillStyle = '#7df9ff';
     ctx.shadowColor = '#7df9ff';
     ctx.shadowBlur = 28;
-    ctx.font = 'bold 58px monospace';
-    ctx.fillText('AURORA KART CUP', canvas.width/2, canvas.height*0.28);
+    ctx.font = 'bold 62px monospace';
+    ctx.fillText('AURORA KART CUP', canvas.width/2, canvas.height*0.11);
     ctx.shadowBlur = 0;
     ctx.fillStyle = '#ff4fd8';
-    ctx.font = 'bold 20px monospace';
-    ctx.fillText('Neon glacier circuit', canvas.width/2, canvas.height*0.34);
+    ctx.font = 'bold 22px monospace';
+    ctx.fillText('Neon glacier circuit', canvas.width/2, canvas.height*0.17);
     hud.addButton(state, canvas.width/2 - 110, canvas.height*0.62, 220, 56, 'START RACE', 'start');
     ctx.restore();
   }

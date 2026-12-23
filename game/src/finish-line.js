@@ -9,40 +9,65 @@ export function drawFinishArch(ctx, flash = 0) {
   const len = Math.hypot(dx, dy);
   const ux = dx / len, uy = dy / len;
   const nx = -uy, ny = ux;
-  const archHeight = 96;
+  const archHeight = 132;
   const topA = { x: fl.a.x + nx * archHeight, y: fl.a.y + ny * archHeight };
   const topB = { x: fl.b.x + nx * archHeight, y: fl.b.y + ny * archHeight };
+  const bannerH = 34;
+
+  ctx.save();
+  // checkered stripe on track
+  const squares = 16;
+  const sqW = len / squares;
+  for (let i = 0; i < squares; i++) {
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(20,20,20,0.85)' : 'rgba(245,245,245,0.9)';
+    const sx = fl.a.x + ux * (i * sqW);
+    const sy = fl.a.y + uy * (i * sqW);
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(sx + ux * sqW, sy + uy * sqW);
+    ctx.lineTo(sx + ux * sqW + nx * 12, sy + uy * sqW + ny * 12);
+    ctx.lineTo(sx + nx * 12, sy + ny * 12);
+    ctx.closePath();
+    ctx.fill();
+  }
 
   // posts
-  ctx.save();
-  ctx.strokeStyle = '#d8f7ff';
-  ctx.lineWidth = 6;
+  ctx.strokeStyle = '#f2f2f2';
+  ctx.lineWidth = 10;
   ctx.shadowColor = '#7df9ff';
-  ctx.shadowBlur = 14;
+  ctx.shadowBlur = 24;
   ctx.beginPath();
   ctx.moveTo(fl.a.x, fl.a.y);
   ctx.lineTo(topA.x, topA.y);
   ctx.moveTo(fl.b.x, fl.b.y);
   ctx.lineTo(topB.x, topB.y);
   ctx.stroke();
+  ctx.shadowBlur = 0;
 
   // banner
-  ctx.fillStyle = flash > 0 ? '#ffffff' : '#f2f2f2';
-  ctx.fillRect(Math.min(topA.x, topB.x) - 4, Math.min(topA.y, topB.y) - 8, Math.abs(topA.x - topB.x) + 8, 26);
-  // checkered pattern
-  const squares = 12;
-  const sqW = len / squares;
-  for (let i = 0; i < squares; i++) {
-    if (i % 2 === 0) ctx.fillStyle = '#111';
-    else ctx.fillStyle = '#fff';
-    const sx = topA.x + ux * (i * sqW) + (i % 2 ? 0 : 0);
-    const sy = topA.y + uy * (i * sqW);
-    ctx.fillRect(sx, sy - 6, sqW * 0.9, 18);
+  ctx.save();
+  ctx.translate(mid.x + nx * (archHeight + bannerH / 2), mid.y + ny * (archHeight + bannerH / 2));
+  ctx.rotate(Math.atan2(uy, ux));
+  ctx.fillStyle = '#f2f2f2';
+  ctx.shadowColor = '#ffffff';
+  ctx.shadowBlur = 18;
+  ctx.fillRect(-len / 2 - 8, -bannerH / 2, len + 16, bannerH);
+  const bSq = len / 14;
+  for (let i = 0; i < 14; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#111' : '#f2f2f2';
+    ctx.fillRect(-len / 2 + i * bSq, -bannerH / 2 + 4, bSq * 0.95, bannerH - 8);
   }
+  ctx.restore();
+
+  // FINISH text
   ctx.fillStyle = '#ff4fd8';
-  ctx.font = 'bold 16px monospace';
+  ctx.shadowColor = '#ff4fd8';
+  ctx.shadowBlur = 28;
+  ctx.font = 'bold 38px monospace';
   ctx.textAlign = 'center';
-  ctx.fillText('FINISH', mid.x + nx * (archHeight + 18), mid.y + ny * (archHeight + 18));
+  ctx.textBaseline = 'middle';
+  ctx.fillText('FINISH', mid.x + nx * (archHeight + bannerH + 30), mid.y + ny * (archHeight + bannerH + 30));
+
   ctx.restore();
 }
 
