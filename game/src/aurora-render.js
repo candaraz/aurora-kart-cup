@@ -24,6 +24,14 @@ export function drawFrame(ctx, state) {
 
   // aurora ribbons
   drawAurora(ctx, state.time || 0, W, H);
+  // darken very top so title stays readable while keeping ribbons below
+  const topFade = ctx.createLinearGradient(0, 0, 0, H * 0.24);
+  topFade.addColorStop(0, 'rgba(2,6,23,0.72)');
+  topFade.addColorStop(1, 'rgba(2,6,23,0)');
+  ctx.save();
+  ctx.fillStyle = topFade;
+  ctx.fillRect(0, 0, W, H * 0.24);
+  ctx.restore();
 
   // slight angle
   ctx.save();

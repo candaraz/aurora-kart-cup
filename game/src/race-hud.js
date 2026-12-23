@@ -223,53 +223,88 @@ export function drawMinimap(ctx, state, x, y, size) {
 export function drawResults(ctx, state) {
   const W = ctx.canvas.width, H = ctx.canvas.height;
   ctx.save();
-  ctx.fillStyle = 'rgba(5,11,31,0.78)';
+  ctx.fillStyle = 'rgba(5,11,31,0.82)';
   ctx.fillRect(0, 0, W, H);
+
   ctx.textAlign = 'center';
   ctx.fillStyle = '#7df9ff';
   ctx.shadowColor = '#7df9ff';
-  ctx.shadowBlur = 24;
-  ctx.font = 'bold 48px monospace';
-  ctx.fillText('RACE RESULTS', W / 2, H * 0.18);
+  ctx.shadowBlur = 26;
+  ctx.font = 'bold 52px monospace';
+  ctx.fillText('RACE RESULTS', W / 2, H * 0.12);
   ctx.shadowBlur = 0;
 
-  // podium top 3
   const order = state.finishOrder && state.finishOrder.length ? state.finishOrder : state.karts.slice().sort((a,b) => {
-    const sa = (a.lap||0)+(a.progress||0);
-    const sb = (b.lap||0)+(b.progress||0);
+    const sa = (a.finished ? 1000 : 0) + (a.lap||0) + (a.progress||0);
+    const sb = (b.finished ? 1000 : 0) + (b.lap||0) + (b.progress||0);
     return sb - sa;
   });
   const top3 = order.slice(0, 3);
-  const podiumY = H * 0.55;
-  const positions = [W/2, W/2 - 200, W/2 + 200];
-  const heights = [120, 90, 70];
-  // order: 1st center, 2nd left, 3rd right
-  const display = [top3[1], top3[0], top3[2]];
-  const dispH = [heights[1], heights[0], heights[2]];
-  display.forEach((k, i) => {
-    if (!k) return;
-    const x = positions[i];
-    const h = dispH[i];
-    ctx.fillStyle = i === 1 ? '#ffd36b' : (i === 0 ? '#c0c0c0' : '#cd7f32');
-    ctx.fillRect(x - 60, podiumY - h, 120, h);
+
+  // podium steps
+  const podiumBaseY = H * 0.58;
+  const stepW = 150;
+  const steps = [
+    { k: top3[1], x: W/2 - 190, h: 95, color: '#c0c0c0', label: '2' },
+    { k: top3[0], x: W/2, h: 135, color: '#ffd36b', label: '1' },
+    { k: top3[2], x: W/2 + 190, h: 70, color: '#cd7f32', label: '3' }
+  ];
+  for (const st of steps) {
+    if (!st.k) continue;
+    // step block
+    ctx.fillStyle = st.color;
+    ctx.shadowColor = st.color;
+    ctx.shadowBlur = 18;
+    ctx.fillRect(st.x - stepW/2, podiumBaseY - st.h, stepW, st.h);
+    ctx.shadowBlur = 0;
+    // top cap
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.fillRect(st.x - stepW/2, podiumBaseY - st.h, stepW, 10);
+    // kart dot
+    ctx.fillStyle = st.k.color || '#7df9ff';
+    ctx.shadowColor = st.k.color || '#7df9ff';
+    ctx.shadowBlur = 16;
+    ctx.beginPath();
+    ctx.arc(st.x, podiumBaseY - st.h - 22, 16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(st.x, podiumBaseY - st.h - 22, 16, 0, Math.PI * 2);
+    ctx.stroke();
+    // name + time
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 16px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(st.k.name || `Kart ${st.k.id}`, st.x, podiumBaseY - st.h - 46);
+    ctx.fillStyle = '#ffd36b';
+    ctx.font = 'bold 14px monospace';
+    ctx.fillText(`${(st.k.finishTime || state.lapState.raceTime).toFixed(2)}s`, st.x, podiumBaseY - st.h - 64);
+    // step number
     ctx.fillStyle = '#050b1f';
-    ctx.font = 'bold 18px monospace';
-    ctx.fillText(k.name || `Kart ${k.id}`, x, podiumY - h - 18);
-    ctx.fillStyle = '#cfefff';
-    ctx.font = '14px monospace';
-    ctx.fillText(`${(k.finishTime || state.lapState.raceTime).toFixed(2)}s`, x, podiumY - h - 38);
-  });
+    ctx.font = 'bold 26px monospace';
+    ctx.fillText(st.label, st.x, podiumBaseY - st.h/2);
+  }
 
-  // full list
+  // results list (two columns) above restart button
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#cfefff';
-  ctx.font = '16px monospace';
-  let yy = H * 0.72;
+  ctx.font = '15px monospace';
+  const listTop = H * 0.66;
+  const colX = [W * 0.24, W * 0.56];
   order.forEach((k, i) => {
-    ctx.fillText(`${i+1}. ${k.name || 'Kart '+k.id}  ${k.finished ? k.finishTime.toFixed(2)+'s' : 'DNF'}`, W * 0.32, yy);
-    yy += 22;
+    const col = i < 4 ? 0 : 1;
+    const row = i < 4 ? i : i - 4;
+    const x = colX[col];
+    const y = listTop + row * 22;
+    ctx.fillStyle = i === 0 ? '#ffd36b' : '#cfefff';
+    ctx.fillText(`${i+1}. ${k.name || 'Kart ' + k.id}`, x, y);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#9fb7e8';
+    ctx.fillText(`${(k.finishTime || state.lapState.raceTime).toFixed(2)}s`, x + 150, y);
+    ctx.textAlign = 'left';
   });
 
-  addButton(state, W / 2 - 110, H * 0.86, 220, 52, 'RESTART', 'restart');
+  addButton(state, W / 2 - 110, H * 0.88, 220, 50, 'RESTART', 'restart');
   ctx.restore();
 }

@@ -116,21 +116,22 @@ function setupShot(state, type) {
     state.hudOverride = { lapText: 'LAP 2/3', posText: 'POS 4/8', speedText: '245 px/s', itemText: 'ICE SHELL' };
     for (const b of state.boxes) if (b.id !== 3) b.active = true;
   } else if (type === 'finish') {
+    const finishTimes = [78.42, 80.15, 82.33, 84.07, 85.91, 87.64, 89.28, 91.05];
     for (let i = 0; i < karts.length; i++) {
-      const prog = i === 0 ? 0.995 : 0.92 + i * 0.005;
+      const prog = 0.985 - i * 0.004;
       const p = track.pointAtProgress(prog);
       karts[i].x = p.x;
       karts[i].y = p.y;
       karts[i].angle = p.angle;
-      karts[i].speed = i === 0 ? 305 : 250;
-      karts[i].lap = i === 0 ? 3 : 2;
+      karts[i].speed = 230 + (i % 3) * 12;
+      karts[i].lap = 3;
       karts[i].progress = prog;
-      karts[i].finished = i === 0;
-      if (i === 0) karts[i].finishTime = 84.32;
-      state.lapState.laps[karts[i].id] = karts[i].lap;
-      state.lapState.progress[karts[i].id] = karts[i].progress;
+      karts[i].finished = true;
+      karts[i].finishTime = finishTimes[i];
+      state.lapState.laps[karts[i].id] = 3;
+      state.lapState.progress[karts[i].id] = prog;
     }
-    state.finishOrder = [karts[0], ...karts.slice(1)];
+    state.finishOrder = karts.slice().sort((a, b) => a.finishTime - b.finishTime);
     // confetti
     for (let i = 0; i < 120; i++) {
       state.confetti.push({
@@ -469,15 +470,27 @@ function frame(ts) {
   // shot cover title overlay
   if (state.shotType === 'cover') {
     ctx.save();
+    // dark translucent band behind title
+    const band = ctx.createLinearGradient(0, 0, 0, canvas.height * 0.22);
+    band.addColorStop(0, 'rgba(2,6,23,0.78)');
+    band.addColorStop(1, 'rgba(2,6,23,0)');
+    ctx.fillStyle = band;
+    ctx.fillRect(0, 0, canvas.width, canvas.height * 0.22);
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#7df9ff';
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = 'rgba(0,0,0,0.9)';
     ctx.shadowColor = '#7df9ff';
-    ctx.shadowBlur = 28;
-    ctx.font = 'bold 62px monospace';
+    ctx.shadowBlur = 30;
+    ctx.font = 'bold 64px monospace';
+    ctx.strokeText('AURORA KART CUP', canvas.width/2, canvas.height*0.11);
+    ctx.fillStyle = '#7df9ff';
     ctx.fillText('AURORA KART CUP', canvas.width/2, canvas.height*0.11);
     ctx.shadowBlur = 0;
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+    ctx.font = 'bold 24px monospace';
+    ctx.strokeText('Neon glacier circuit', canvas.width/2, canvas.height*0.17);
     ctx.fillStyle = '#ff4fd8';
-    ctx.font = 'bold 22px monospace';
     ctx.fillText('Neon glacier circuit', canvas.width/2, canvas.height*0.17);
     hud.addButton(state, canvas.width/2 - 110, canvas.height*0.62, 220, 56, 'START RACE', 'start');
     ctx.restore();
